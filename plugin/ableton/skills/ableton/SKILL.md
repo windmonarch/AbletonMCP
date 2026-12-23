@@ -118,7 +118,7 @@ report what Live shows.
 | `set_arrangement_clip_name` / `set_clip_color` / `set_clip_mute` | Clip name, colour, mute |
 | `set_clip_pitch` / `set_clip_gain` / `set_clip_markers` | Transpose, audio gain, start/end markers |
 | `quantize_clip` / `duplicate_clip_loop` | Quantize notes; double the loop |
-| `get_cue_points` / `create_cue_point` / `delete_cue_point` / `set_cue_point_name` / `jump_to_cue` | Locators |
+| `get_cue_points` / `create_cue_point` / `delete_cue_point` / `set_cue_point_name` / `jump_to_cue` | Locators (read "Editing locators safely" before creating or deleting) |
 
 ### Clip automation
 | Tool | What it does |
@@ -152,10 +152,27 @@ report what Live shows.
    Insert before the last member instead, and check with a screenshot. The MCP can't report group
    membership or create groups (the user presses Cmd+G).
 8. No sidechain routing: `S/C On` can be set, but the source (Audio From) must be chosen by the user.
+9. Loading fails with "The given Track is invisible" when the target track is inside a **folded group**.
+   Unfold the group first (select it, then View > Unfold Selected Tracks, or ask the user), then retry.
+   Creating clips on folded tracks works.
+10. **Locators are toggles.** `create_cue_point` and `delete_cue_point` both move the playhead and then
+    toggle whatever is there, so during playback, or before the playhead has settled, they can create a
+    stray locator or delete the wrong one. See "Editing locators safely".
+
+## Editing locators safely
+
+1. Stop playback, and confirm it: `get_current_song_time` returns the same value twice.
+2. To create: check with `get_cue_points` that no locator is already at that time (creating there would
+   delete it). `jump_to_time(t)`, confirm with `get_current_song_time`, then `create_cue_point(t)`.
+3. To delete: `jump_to_time` to the locator's exact time, confirm, then `delete_cue_point(index)`.
+4. Re-read `get_cue_points` after every step. Indices follow creation order, not time order, and they
+   change after each edit. Both tools report success even when the toggle misfired.
+5. A locator can't be moved: delete it, create a new one, and name it again.
 
 ## MIDI reference
 
-Pitches 0–127; C0 = 12, middle C (C4) = 60, each semitone +1. GM drums: Kick 36, Snare 38, Clap 39,
+Pitches 0–127; 60 = middle C, which Live displays as **C3** (many other tools call it C4); each semitone
++1, each octave +12. When the user names a note from Live, use Live's naming. GM drums: Kick 36, Snare 38, Clap 39,
 Closed HH 42, Open HH 46. Velocity 0–127 (64 medium, 100 strong); vary it slightly for feel.
 Notes need `pitch`, `start_time` (beats), `duration` (beats), `velocity`. Clip `length` is in beats
 (4.0 = one 4/4 bar).

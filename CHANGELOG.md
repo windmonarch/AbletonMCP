@@ -10,7 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
-- `plugin/ableton/`: the `ableton` Claude skill, now kept in the repo. Rewritten for v1.12.0: all 72 tools, `track_type` addressing (Master is "Main" in Live 12), macOS install paths and deploy/restart steps, sends in dB, bar.beat positions, and the known read caveats. The previously uploaded version dated from April 2026 and described the upstream Windows setup with 16 tools.
+- `plugin/ableton/`: the `ableton` Claude skill, now kept in the repo. Rewritten for v1.12.0: all 72 tools, `track_type` addressing (Master is "Main" in Live 12), macOS install paths and deploy/restart steps, sends in dB, bar.beat positions, the known read caveats, the folded-group loading failure and a safe sequence for editing locators. The previously uploaded version dated from April 2026 and described the upstream Windows setup with 16 tools.
 
 ---
 
